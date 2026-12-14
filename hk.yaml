@@ -1,0 +1,148 @@
+# hk.yaml — Hong Kong profile.
+#
+#   mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml
+#
+# Almost everything DIRECT; only the services that refuse a Hong Kong IP go through
+# the node. Same ports as cn.yaml, so nothing else on the machine has to change when
+# you switch: run one or the other with -f.
+#
+# The node itself lives in ./nodes.yaml (git-ignored, same directory as this file).
+# Copy nodes.example.yaml to nodes.yaml once and fill it in.
+port: 7890
+socks-port: 7891
+mixed-port: 7892
+allow-lan: true
+bind-address: '*'
+mode: rule
+log-level: info
+ipv6: false
+external-controller: 0.0.0.0:9090
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: 'off'
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# TUN is off: macOS apps honour the system proxy, and TUN would also capture HK
+# banking / Octopus / PayMe traffic. Needs root; turn it on deliberately.
+tun:
+  enable: false
+  stack: gvisor
+  utun-name: utun8
+  auto-route: true
+  auto-detect-interface: true
+  inet4-address: 198.18.0.1/30
+
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  respect-rules: true
+  default-nameserver: [1.1.1.1, 8.8.8.8]
+  proxy-server-nameserver: [1.1.1.1, 8.8.8.8]
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+  # Mainland domains still resolve through a mainland resolver.
+  nameserver-policy:
+    '+.cn': [223.5.5.5, 119.29.29.29]
+    'bilibili.com': [223.5.5.5, 119.29.29.29]
+  fake-ip-filter:
+    - '*.lan'
+    - '*.localdomain'
+    - '*.local'
+    - '*.localhost'
+    - '*.test'
+    - '*.invalid'
+    - '*.example'
+    - '*.home.arpa'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - 'stun.*.*'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+
+proxy-providers:
+  local:
+    type: file
+    path: ./nodes.yaml
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+
+proxy-groups:
+  # Everything that must not see a Hong Kong IP. A health check only proves a node is
+  # alive, not that its exit country is accepted — verify with tools/geo-probe.sh.
+  - name: AI
+    type: fallback
+    use: [local]
+  # Escape hatch for "this one site is weird today": pick a node here, add a rule.
+  # No DIRECT member on purpose: a select group defaults to its first member, and
+  # DIRECT-first silently disables the node.
+  - name: Proxy
+    type: select
+    use: [local]
+
+rules:
+  # --- measured to fail from a Hong Kong IP --------------------------------
+  # OpenAI:    403 {"error":{"code":"unsupported_country_region_territory"}}
+  # Anthropic: 403 {"error":{"code":"region_unavailable"}} / "Request not allowed"
+  - DOMAIN-SUFFIX,openai.com,AI
+  - DOMAIN-SUFFIX,chatgpt.com,AI
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI
+  - DOMAIN-SUFFIX,oaistatic.com,AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,AI
+  - DOMAIN-SUFFIX,sora.com,AI
+  - DOMAIN-SUFFIX,anthropic.com,AI
+  - DOMAIN-SUFFIX,claude.ai,AI
+  - DOMAIN-SUFFIX,claude.com,AI
+  - DOMAIN-SUFFIX,claudeusercontent.com,AI
+
+  # --- optional: neighbours of the same vendors, unproven from HK ----------
+  # Gemini answers 200 from HK *and* from the US node, and generativelanguage.
+  # googleapis.com returns the identical keyless 403 both ways, so there is no
+  # measurable IP gate. Enable one only if that site actually misbehaves.
+  # - DOMAIN-SUFFIX,gemini.google.com,AI
+  # - DOMAIN-SUFFIX,aistudio.google.com,AI
+  # - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI
+  # - DOMAIN-SUFFIX,perplexity.ai,AI
+  # - DOMAIN-SUFFIX,copilot.microsoft.com,AI
+  # - DOMAIN-SUFFIX,api.x.ai,AI
+
+  # --- never through the proxy ---------------------------------------------
+  - DOMAIN-SUFFIX,hsbc.com.hk,DIRECT
+  - DOMAIN-SUFFIX,hsbc.com,DIRECT
+  - DOMAIN-SUFFIX,hangseng.com.hk,DIRECT
+  - DOMAIN-SUFFIX,bochk.com,DIRECT
+  - DOMAIN-SUFFIX,gov.hk,DIRECT
+  - DOMAIN-SUFFIX,1823.gov.hk,DIRECT
+  - DOMAIN-SUFFIX,mtr.com.hk,DIRECT
+  - DOMAIN-SUFFIX,octopus.com.hk,DIRECT
+  - DOMAIN-SUFFIX,payme.hsbc.com.hk,DIRECT
+  - DOMAIN-SUFFIX,hkjc.com,DIRECT
+  - DOMAIN-SUFFIX,hkex.com.hk,DIRECT
+  - DOMAIN-SUFFIX,openrice.com,DIRECT
+
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+
+  # --- the policy ----------------------------------------------------------
+  - MATCH,DIRECT
+
+  # Untrusted Wi-Fi (hotel/airport): tunnel everything except HK and China.
+  # - GEOIP,HK,DIRECT
+  # - GEOIP,CN,DIRECT
+  # - MATCH,Proxy

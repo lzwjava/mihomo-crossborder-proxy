@@ -1,0 +1,17 @@
+# cp nodes.example.yaml nodes.yaml   then fill in your own node.
+# Keep it next to hk.yaml / cn.yaml, because both point at ./nodes.yaml.
+# Same format as the `proxies:` list in a Clash config, so any type works:
+# hysteria2, vmess, vless, trojan, ss, tuic, wireguard.
+proxies:
+  - name: US-Hysteria2
+    type: hysteria2
+    server: 203.0.113.10        # documentation range; put your real host/IP here
+    port: 443
+    password: your-hysteria2-password
+    sni: 203.0.113.10
+    skip-cert-verify: true
+    udp: true
+    up: '50 Mbps'
+    down: '200 Mbps'
+    client-fingerprint: chrome
+    alpn: [h3]                  # QUIC without ALPN h3 is the classic silent handshake failure

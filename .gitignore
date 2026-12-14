@@ -1,0 +1,9 @@
+# the node: real server + password, never committed
+nodes.yaml
+nodes.local.yaml
+*.local.yaml
+# runtime state
+out/
+profiles/
+*.log
+.DS_Store
