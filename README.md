@@ -279,6 +279,37 @@ Exit code 1 when refused, 0 when usable, so it drops into a health check or a `c
 you when a node's country has changed under you (nodes get re-provisioned in new regions without
 anyone renaming them).
 
+## F.5 Troubleshooting: is the proxy actually in the path?
+
+The site's own error page usually tells you. Cloudflare prints the address *it* saw:
+
+```
+Please try again later. If you are using a VPN, try turning it off.
+[IP:1.36.42.106 | Ray ID:a69e7c4aa85ee2f3]
+```
+
+That `[IP:…]` is the verdict:
+
+| what you see | meaning | fix |
+|---|---|---|
+| your **Hong Kong** IP, `ray …-HKG` | the request never reached mihomo | the app bypassed the proxy — quit and reopen the browser (Chrome reuses an existing direct HTTP/2 connection), disable proxy extensions, or use TUN |
+| the **node** IP, `ray …-SJC` (or `-NRT`/`-SIN`) | mihomo is in the path and the node is the problem | the exit is flagged or geo-refused; switch node, or `tools/geo-probe.sh -x 127.0.0.1:7890` to name the error |
+
+Browser-side one-liner, same profile, same tab: open `https://chatgpt.com/cdn-cgi/trace` and read
+`loc=`. It prints the country the vendor sees for **that app**, which is the only opinion that
+matters — the OS proxy being "on" proves nothing.
+
+```console
+$ curl --noproxy '*' -A "$UA" https://chatgpt.com/       # 403  cf-ray …-HKG
+$ curl -x http://127.0.0.1:7890  https://chatgpt.com/    # 200  cf-ray …-SJC
+$ curl -s -x http://127.0.0.1:7890 https://chatgpt.com/cdn-cgi/trace | grep -E '^(ip|loc)='
+ip=<us-node>
+loc=US
+```
+
+If the browser insists on going direct, stop arguing with it and turn on TUN (`tun.enable: true`,
+run with `sudo`): the HTTP proxy only covers apps that honour it.
+
 ## G. Open questions / next
 
 1. **Get a JP or SG node.** 158 ms → ~40 ms for ChatGPT, and Claude's streaming is where the RTT

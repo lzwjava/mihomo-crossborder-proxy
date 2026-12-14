@@ -314,3 +314,30 @@ $ mihomo -d ~/.config/mihomo -f ~/projects/mihomo-crossborder-proxy/cn.yaml &
 cloudflare.com/… -> ip=<us-node> loc=US               api.openai.com/v1/models -> 401
 baidu.com -> 200 (DIRECT)
 ```
+
+---
+
+## 2026-12-15 — "Please try again later. If you are using a VPN, try turning it off"
+
+ChatGPT showed Cloudflare's block page with `[IP:1.36.42.106 | Ray ID:a69e7c4aa85ee2f3]` while
+mihomo was running. The bracketed IP is the diagnosis, not noise: it is the **Hong Kong** address,
+so the request never entered mihomo. `-HKG` in the ray id confirms the edge.
+
+```console
+$ curl --noproxy '*' -A "$UA" -D - https://chatgpt.com/ -o /dev/null | head -3
+HTTP/2 403            server: cloudflare      cf-ray: …-HKG
+$ curl -x http://127.0.0.1:7890 -A "$UA" -D - https://chatgpt.com/ -o /dev/null | head -3
+HTTP/2 200            cf-ray: …-SJC          # the same request, through the node
+$ curl -s -x http://127.0.0.1:7890 https://chatgpt.com/cdn-cgi/trace | grep -E '^(ip|loc)='
+ip=<us-node>
+loc=US
+```
+
+Meanwhile the OS side was correct all along: `scutil --proxy` showed HTTPEnable/HTTPSEnable=1,
+`HTTPPort/HTTPSPort=7890`, and `networksetup -getwebproxy Wi-Fi` agreed. So the proxy was on, the
+node worked, and the *browser* was still holding a direct HTTP/2 connection to `chatgpt.com` from
+before. Quitting the browser completely (not just reloading the tab) fixed it.
+
+Lesson for the README: **"the system proxy is enabled" is not evidence that a request was proxied.**
+The only trustworthy check is the country the vendor reports for that app —
+`https://chatgpt.com/cdn-cgi/trace`, or the `[IP:…]` line on any Cloudflare error page.
