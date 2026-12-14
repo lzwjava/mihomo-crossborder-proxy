@@ -18,10 +18,15 @@ answer.
 **Quick start** — two configs, one flag:
 
 ```console
-$ cp nodes.example.yaml ~/.config/mihomo/nodes.yaml            # your node, git-ignored
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/hk.yaml    # in Hong Kong
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/cn.yaml    # in the mainland
+$ cp ~/projects/hk-proxy/{hk,cn}.yaml ~/.config/mihomo/       # keep them next to nodes.yaml
+$ cp nodes.example.yaml ~/.config/mihomo/nodes.yaml           # your node, git-ignored
+$ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml      # in Hong Kong
+$ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml      # in the mainland
 ```
+
+Running them straight out of the clone works too — `-d` is what decides where `./nodes.yaml` is
+looked up, not where the YAML lives. Copying into `~/.config/mihomo/` just keeps all three files in
+one place; then re-copy after editing the repo copy.
 
 Both load the node from `~/.config/mihomo/nodes.yaml` through a `type: file` proxy-provider, so the
 two YAMLs in this repo hold **no server address and no password** and are safe to publish. Every IP
@@ -52,8 +57,8 @@ Grades: **[LIVE]** = measured on this machine today, command in `tools/geo-probe
 * 一周在大陆、一周在香港的切换方式：两份配置，端口完全一样，换一个 `-f` 就行：
 
   ```console
-  $ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/hk.yaml   # 在香港
-  $ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/cn.yaml   # 在大陆
+  $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml   # 在香港
+  $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml   # 在大陆
   ```
 
   浏览器、IDE、终端环境变量都不用动，因为两边端口一致（7890/7891/7892，控制口 9090）。
@@ -187,21 +192,25 @@ A node behind a Hong Kong exit passes that check and still gets 403
 ## E. Using it — two files, one flag
 
 ```console
-~/projects/hk-proxy/
-├── hk.yaml               # Hong Kong policy
-├── cn.yaml               # mainland policy
-├── nodes.example.yaml    # template for your node
+~/projects/hk-proxy/         # the repo: edit here
+├── hk.yaml
+├── cn.yaml
+├── nodes.example.yaml
 └── tools/geo-probe.sh
 
-~/.config/mihomo/
-├── nodes.yaml            # your node, chmod 600, git-ignored   <- the only secret
+~/.config/mihomo/            # where it actually runs
+├── hk.yaml               # copied from the repo
+├── cn.yaml               # copied from the repo
+├── nodes.yaml            # your node, chmod 600, git-ignored  <- the only secret
 ├── Rules/  cache.db  geoip.metadb
 └── mihomo.log
 ```
 
 ```console
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/hk.yaml    # Hong Kong
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/cn.yaml    # mainland
+$ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml    # Hong Kong
+$ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml    # mainland
+# after editing the repo copies:
+$ cp ~/projects/hk-proxy/{hk,cn}.yaml ~/.config/mihomo/
 ```
 
 `-d` is the working directory mihomo needs (`cache.db`, `Rules/`, and the `./nodes.yaml` both
@@ -210,7 +219,7 @@ system proxy, `HTTP_PROXY`, browsers and IDEs never need touching — switching 
 
 ```console
 $ pkill -f 'mihomo-darwin.*-f' ; nohup mihomo -d ~/.config/mihomo \
-    -f ~/projects/hk-proxy/cn.yaml >> ~/.config/mihomo/mihomo.log 2>&1 &
+    -f ~/.config/mihomo/cn.yaml >> ~/.config/mihomo/mihomo.log 2>&1 &
 ```
 
 Verified end to end on 2026-12-14, both directions:
