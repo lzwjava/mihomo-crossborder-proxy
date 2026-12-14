@@ -1,4 +1,4 @@
-# Research log — hk-proxy
+# Research log — mihomo-crossborder-proxy (formerly hk-proxy)
 
 One entry per session. Commands are copy-pasteable; outputs are trimmed but verbatim where they
 carry the conclusion. Machine: this MacBook **in Hong Kong** (HKT / AS4760, Sham Shui Po,
@@ -146,7 +146,7 @@ landing pages all answer normally from HK.
 
 ```console
 $ ./tools/render.sh
-rendered -> /…/hk-proxy/out/config-hk.yaml
+rendered -> <repo>/out/config-hk.yaml
 configuration file /…/out/config-hk.yaml test is successful
 $ ./tools/start-hk.sh
 up: pid 12345, mixed proxy 127.0.0.1:7895, controller 127.0.0.1:9091
@@ -253,7 +253,25 @@ $ ps -o command= -p 66019
 * `~/bin` is already on `PATH` here, so `proxy` works bare; the installed copy is what runs, so
   after editing `tools/proxy` re-run `install -m 755 tools/proxy ~/bin/proxy`.
 
-### Naming (same day)
+### Repo naming (same day) — hong-proxy → hk-proxy → crossborder → mihomo-crossborder-proxy
+
+Four names in one afternoon, each rejected on a real objection rather than taste:
+
+| name | objection |
+|---|---|
+| `hong-proxy` | it is not a Hong Kong proxy, it is a *policy*; the tool prefix is noise |
+| `hk-proxy` | under-describes the repo by half — `cn.yaml` is the other half |
+| `crossborder` | right idea (深圳 ⇄ 香港, weekly), but drops the core |
+| `mihomo-crossborder-proxy` | final: core + the two-sided nature + what it is |
+
+Kept in mind: the `mihomo` in the name describes the *files*, not the value. The files run as-is on
+anything bundling the mihomo core (mihomo, Clash Verge Rev, FlClash, ClashX.Meta); on Stash /
+Clash Premium the node must be inlined and `unified-delay` / `tcp-concurrent` / `find-process-mode`
+dropped; on Surge / sing-box the YAML does not port at all, but the rule list does. So the durable
+artifact is 10 AI domains + 13 Hong Kong domains + `MATCH,DIRECT`, and the name should not pretend
+otherwise.
+
+### Profile naming
 
 `profiles/sz.yaml` renamed to **`profiles/mainland.yaml`** — "sz" was shorthand for a city, but the
 profile is the whole mainland policy (`MATCH,Proxy` + China direct), not Shenzhen-specific, and the
@@ -269,7 +287,7 @@ parts too many for something used once a week. The final shape is:
 * `hk.yaml` and `cn.yaml` — self-contained policies, identical ports, no server inside either.
 * `~/.config/mihomo/nodes.yaml` — the only file with a real address and password, git-ignored, and
   loaded by both configs through a `type: file` proxy-provider (`use: [local]`).
-* switch with `-f`: `mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/hk.yaml` or `… cn.yaml`.
+* switch with `-f`: `mihomo -d ~/.config/mihomo -f ~/projects/mihomo-crossborder-proxy/hk.yaml` or `… cn.yaml`.
 
 Removed: `~/.config/mihomo/profiles/`, the `config.yaml` symlink, `~/bin/proxy`, and the launchd
 agent `com.lzwjava.mihomo`. `tools/render.sh`, `tools/install.sh` and `tools/proxy` are gone from
@@ -289,10 +307,10 @@ Two bugs this last rewrite surfaced, both worth remembering:
 Verified after the rewrite, both directions:
 
 ```console
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/hk.yaml &
+$ mihomo -d ~/.config/mihomo -f ~/projects/mihomo-crossborder-proxy/hk.yaml &
 chatgpt.com/cdn-cgi/trace -> ip=<us-node> loc=US      cloudflare.com/… -> ip=<hkt-ip> loc=HK
 api.openai.com/v1/models -> 401                       api.anthropic.com/v1/messages -> 405
-$ mihomo -d ~/.config/mihomo -f ~/projects/hk-proxy/cn.yaml &
+$ mihomo -d ~/.config/mihomo -f ~/projects/mihomo-crossborder-proxy/cn.yaml &
 cloudflare.com/… -> ip=<us-node> loc=US               api.openai.com/v1/models -> 401
 baidu.com -> 200 (DIRECT)
 ```

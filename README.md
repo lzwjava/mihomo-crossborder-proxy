@@ -1,7 +1,13 @@
-# hk-proxy — the same problem as the mainland, with the sign flipped
+# mihomo-crossborder-proxy — one machine, two egress truths
 
-mihomo/Clash config + tools for a machine that lives **in Hong Kong**: almost everything goes
-DIRECT, and only the services that refuse a Hong Kong IP go through a proxy.
+Config + notes for a machine that moves between **Hong Kong and the mainland** about once a week.
+
+`hk.yaml` — in Hong Kong almost everything goes DIRECT, and only the services that refuse an HK IP
+(ChatGPT, Claude) go through the proxy. `cn.yaml` — on the mainland the same node carries almost
+everything, and mainland domains go DIRECT. Same ports, same node file, switch with one `-f`.
+
+The "crossborder" in the name is literal: this started as one person's weekly 深圳 ⇄ 香港 commute,
+and the two files are the two sides of it.
 
 Research started **2026-12-14**, on an HKT residential line in Sham Shui Po (`AS4760`). The city
 and the ISP are the point — what follows was measured there, not inferred from a vendor's marketing
@@ -18,8 +24,8 @@ answer.
 **Quick start** — two configs, one flag:
 
 ```console
-$ cp ~/projects/hk-proxy/{hk,cn}.yaml ~/.config/mihomo/       # keep them next to nodes.yaml
-$ cp nodes.example.yaml ~/.config/mihomo/nodes.yaml           # your node, git-ignored
+$ cp ~/projects/mihomo-crossborder-proxy/{hk,cn}.yaml ~/.config/mihomo/   # next to nodes.yaml
+$ cp nodes.example.yaml ~/.config/mihomo/nodes.yaml                      # your node, git-ignored
 $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml      # in Hong Kong
 $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml      # in the mainland
 ```
@@ -29,7 +35,14 @@ looked up, not where the YAML lives. Copying into `~/.config/mihomo/` just keeps
 one place; then re-copy after editing the repo copy.
 
 Both load the node from `~/.config/mihomo/nodes.yaml` through a `type: file` proxy-provider, so the
-two YAMLs in this repo hold **no server address and no password** and are safe to publish. Every IP
+two YAMLs in this repo hold **no server address and no password** and are safe to publish.
+
+**The `mihomo` in the name describes the files, not the value.** These run as-is on anything
+bundling the mihomo core (mihomo,
+Clash Verge Rev, FlClash, ClashX.Meta). On Stash or Clash Premium, inline the node and drop
+`unified-delay` / `tcp-concurrent` / `find-process-mode`. On Surge or sing-box the YAML does not
+port, but the rule list below does — 10 AI domains, 13 Hong Kong domains, `MATCH,DIRECT` — and that
+list is the actual asset. Every IP
 below is redacted to `<us-node>`. MIT licensed.
 
 > **Question:** in Hong Kong almost every site works with no proxy at all — so what should the
@@ -192,7 +205,7 @@ A node behind a Hong Kong exit passes that check and still gets 403
 ## E. Using it — two files, one flag
 
 ```console
-~/projects/hk-proxy/         # the repo: edit here
+~/projects/mihomo-crossborder-proxy/         # the repo: edit here
 ├── hk.yaml
 ├── cn.yaml
 ├── nodes.example.yaml
@@ -210,7 +223,7 @@ A node behind a Hong Kong exit passes that check and still gets 403
 $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml    # Hong Kong
 $ mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml    # mainland
 # after editing the repo copies:
-$ cp ~/projects/hk-proxy/{hk,cn}.yaml ~/.config/mihomo/
+$ cp ~/projects/mihomo-crossborder-proxy/{hk,cn}.yaml ~/.config/mihomo/
 ```
 
 `-d` is the working directory mihomo needs (`cache.db`, `Rules/`, and the `./nodes.yaml` both

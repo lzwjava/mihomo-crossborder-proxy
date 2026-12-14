@@ -1,6 +1,6 @@
 # hk.yaml — Hong Kong profile.
 #
-#   mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml
+#   mihomo -d ~/.config/mihomo -f ~/.config/mihomo/hk.yaml   # or ~/projects/mihomo-crossborder-proxy/hk.yaml
 #
 # Almost everything DIRECT; only the services that refuse a Hong Kong IP go through
 # the node. Same ports as cn.yaml, so nothing else on the machine has to change when

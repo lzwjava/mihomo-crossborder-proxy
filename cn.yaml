@@ -1,6 +1,6 @@
 # cn.yaml — mainland profile.
 #
-#   mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml
+#   mihomo -d ~/.config/mihomo -f ~/.config/mihomo/cn.yaml   # or ~/projects/mihomo-crossborder-proxy/cn.yaml
 #
 # Almost everything through the node, mainland domains DIRECT. Same ports as hk.yaml,
 # so switching is just -f. The node lives in ./nodes.yaml (git-ignored, same directory);
