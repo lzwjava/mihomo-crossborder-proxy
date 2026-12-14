@@ -7,6 +7,8 @@ once a week — direct-first in one city, tunnel-first in the other, one `-f` fl
 (ChatGPT, Claude) through the node. `cn.yaml` is its mirror image: the same node carries almost
 everything, and mainland domains go DIRECT. Same ports, same node file.
 
+![The mihomo-crossborder-proxy repository](assets/repo.png)
+
 The "crossborder" in the name is literal. This started as one person's weekly 深圳 ⇄ 香港 commute,
 and the two files are the two sides of it.
 
